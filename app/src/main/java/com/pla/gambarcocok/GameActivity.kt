@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -108,7 +109,7 @@ class GameActivity : AppCompatActivity() {
     private fun updateTimerUI() {
         val m = timeLeft / 60
         val s = timeLeft % 60
-        txtTimer.text = "⏱ %d:%02d".format(m, s)
+        txtTimer.text = "%d:%02d".format(m, s)
         val color = when {
             timeLeft > 60 -> ContextCompat.getColor(this, R.color.timer_green)
             timeLeft > 20 -> ContextCompat.getColor(this, R.color.timer_yellow)
@@ -134,8 +135,8 @@ class GameActivity : AppCompatActivity() {
 
         for (card in sortedCards) {
             val view = layoutInflater.inflate(R.layout.item_card, boardContainer, false)
-            val tv = view.findViewById<TextView>(R.id.cardText)
-            renderCardFace(tv, card)
+            val iv = view.findViewById<ImageView>(R.id.cardImage)
+            renderCardFace(iv, card)
 
             val lp = FrameLayout.LayoutParams(cardSize, cardSize)
             // Konversi posisi float (0..1) ke pixel absolut
@@ -160,22 +161,22 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderCardFace(tv: TextView, card: Card) {
+    private fun renderCardFace(iv: ImageView, card: Card) {
         when {
             card.locked -> {
-                tv.text = "🔒"
-                tv.setBackgroundResource(R.drawable.bg_card_locked)
-                tv.alpha = 0.8f
+                iv.setImageResource(R.drawable.ic_lock)
+                iv.setBackgroundResource(R.drawable.bg_card_locked)
+                iv.alpha = 0.8f
             }
             card.flipped || card.matched -> {
-                tv.text = card.emoji
-                tv.setBackgroundResource(R.drawable.bg_card_face)
-                tv.alpha = 1f
+                iv.setImageResource(card.imageRes)
+                iv.setBackgroundResource(R.drawable.bg_card_face)
+                iv.alpha = 1f
             }
             else -> {
-                tv.text = "❓"
-                tv.setBackgroundResource(R.drawable.bg_card_back)
-                tv.alpha = 1f
+                iv.setImageResource(R.drawable.ic_card_back)
+                iv.setBackgroundResource(R.drawable.bg_card_back)
+                iv.alpha = 1f
             }
         }
     }
@@ -184,7 +185,7 @@ class GameActivity : AppCompatActivity() {
         if (isProcessing) return
         val idx = engine.cards.indexOfFirst { it.id == card.id }
         val flippedCard = engine.flip(idx) ?: return
-        speech.speak(EmojiData.all.firstOrNull { it.emoji == flippedCard.emoji }?.name ?: "")
+        speech.speak(ImageData.all.firstOrNull { it.imageRes == flippedCard.imageRes }?.name ?: "")
 
         val view = cardViews[card.id] ?: return
         
@@ -192,8 +193,8 @@ class GameActivity : AppCompatActivity() {
         ObjectAnimator.ofFloat(view, "rotationY", 0f, 180f).setDuration(200).start()
         
         handler.postDelayed({
-            val tv = view.findViewById<TextView>(R.id.cardText)
-            renderCardFace(tv, engine.cards[idx])
+            val iv = view.findViewById<ImageView>(R.id.cardImage)
+            renderCardFace(iv, engine.cards[idx])
         }, 100)
 
         if (engine.flipped.size == 2) {
@@ -203,7 +204,7 @@ class GameActivity : AppCompatActivity() {
     }
 
     private fun checkMatch() {
-        val (isMatch, emoji) = engine.checkMatch()
+        val (isMatch, matchedImage) = engine.checkMatch()
         
         for ((id, view) in cardViews) {
             val card = engine.cards.firstOrNull { it.id == id }
@@ -212,8 +213,8 @@ class GameActivity : AppCompatActivity() {
                     .withEndAction { view.visibility = View.GONE }.start()
                 continue
             }
-            val tv = view.findViewById<TextView>(R.id.cardText)
-            renderCardFace(tv, card)
+            val iv = view.findViewById<ImageView>(R.id.cardImage)
+            renderCardFace(iv, card)
             if (!card.locked) {
                 view.setOnClickListener { onCardClick(card) }
                 view.alpha = 1f
@@ -223,7 +224,7 @@ class GameActivity : AppCompatActivity() {
             }
         }
 
-        if (isMatch && emoji != null) {
+        if (isMatch && matchedImage != null) {
             updatePairsLeft()
             speech.speak("Cocok!")
             if (engine.isWin()) {

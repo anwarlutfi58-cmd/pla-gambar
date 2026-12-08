@@ -12,8 +12,8 @@ object GeminiApi {
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
 
-    fun fetchFact(apiKey: String, emoji: String, callback: (String?) -> Unit) {
-        val prompt = "Berikan satu fakta unik singkat (maks 20 kata) dalam Bahasa Indonesia tentang gambar emoji ${emoji}."
+    fun fetchFact(apiKey: String, name: String, callback: (String?) -> Unit) {
+        val prompt = "Berikan satu fakta unik singkat (maks 20 kata) dalam Bahasa Indonesia tentang gambar ${name}."
         val bodyJson = JSONObject().apply {
             put("contents", org.json.JSONArray().apply {
                 put(JSONObject().apply {

@@ -3,13 +3,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/cardText"
+    <ImageView
+        android:id="@+id/cardImage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_card_back"
-        android:gravity="center"
-        android:text="❓"
-        android:textSize="@dimen/card_text"
-        android:textColor="@color/text_soft"/>
+        android:contentDescription="Kartu gambar"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_card_back"/>
 </FrameLayout>

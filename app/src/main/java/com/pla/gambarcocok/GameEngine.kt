@@ -14,12 +14,12 @@ class GameEngine(private val config: LevelConfig) {
         matchedPairs = 0
 
         val pairCount = config.totalCards / 2
-        val selected = EmojiData.all.shuffled(Random(System.currentTimeMillis())).take(pairCount)
+        val selected = ImageData.all.shuffled(Random(System.currentTimeMillis())).take(pairCount)
 
         val raw = mutableListOf<Card>()
         for ((idx, fact) in selected.withIndex()) {
-            raw.add(Card(emoji = fact.emoji, id = "a_${fact.emoji}_$idx"))
-            raw.add(Card(emoji = fact.emoji, id = "b_${fact.emoji}_$idx"))
+            raw.add(Card(imageRes = fact.imageRes, id = "a_${fact.imageRes}_$idx"))
+            raw.add(Card(imageRes = fact.imageRes, id = "b_${fact.imageRes}_$idx"))
         }
         raw.shuffle(Random(System.currentTimeMillis() + 1))
 
@@ -101,15 +101,15 @@ class GameEngine(private val config: LevelConfig) {
         return cards[index]
     }
 
-    fun checkMatch(): Pair<Boolean, String?> {
+    fun checkMatch(): Pair<Boolean, Int?> {
         if (flipped.size < 2) return Pair(false, null)
         val a = flipped[0]
         val b = flipped[1]
-        val isMatch = a.emoji == b.emoji
+        val isMatch = a.imageRes == b.imageRes
         if (isMatch) {
             for (i in cards.indices) {
                 val c = cards[i]
-                if (c.emoji == a.emoji && c.flipped) {
+                if (c.imageRes == a.imageRes && c.flipped) {
                     cards[i] = c.copy(matched = true, flipped = false)
                 }
             }
@@ -123,9 +123,9 @@ class GameEngine(private val config: LevelConfig) {
                 }
             }
         }
-        val matchedEmoji = if (isMatch) a.emoji else null
+        val matchedImage = if (isMatch) a.imageRes else null
         flipped.clear()
-        return Pair(isMatch, matchedEmoji)
+        return Pair(isMatch, matchedImage)
     }
 
     fun isWin(): Boolean = matchedPairs >= totalPairs
